@@ -46,14 +46,18 @@ function googleTranslateElementInit() {
 
 
 ```{r setup, include=FALSE}
+if (!requireNamespace("remotes", quietly = TRUE)) {
+  install.packages("remotes", repos = "https://cloud.r-project.org")
+}
+remotes::install_deps(dependencies = TRUE, upgrade = "never",
+                      repos = "https://cloud.r-project.org")
+
 knitr::opts_chunk$set(include = TRUE, comment = NA, echo = TRUE,
                       message = FALSE, warning = FALSE, cache = FALSE,
                       fig.align = "center", out.width = '90%')
 library(here)
 library(knitr)
 library(magrittr)
-remotes::install_github("benmarwick/wordcountaddin", type = "source", dependencies = TRUE)
-remotes::install_github("alistaire47/read.so")
 library(wordcountaddin)
 library(read.so)
 
@@ -390,11 +394,11 @@ There are indeed events in the dataset that include zero deaths and zero injurie
 # **What are the data?**
 *** 
 
-We will use data from the open-source [K-12 Shool Shooting Database](https://www.chds.us/ssdb/data-map/) from the [Center for Homeland Defense and Security](https://www.chds.us/c/) at the [Naval Postgraduate School(NPS)](https://en.wikipedia.org/wiki/Naval_Postgraduate_School) in Monterey, California. This data is updated daily. The data used in this case study was downloaded in June of 2020. 
+We will use data from the open-source [K-12 School Shooting Database](https://k12ssdb.org/all-shootings) from the [Center for Homeland Defense and Security](https://www.chds.us/c/) at the [Naval Postgraduate School(NPS)](https://en.wikipedia.org/wiki/Naval_Postgraduate_School) in Monterey, California. This data is updated daily. The data used in this case study was downloaded in June of 2020. 
 
 #### {.reference_block}
 
-Riedman, David, and Desmond O’Neill. “CHDS – K-12 School Shooting Database.” Center for Homeland Defense and Security, June 2020, [www.chds.us/ssdb](www.chds.us/ssdb).
+Riedman, David, and Desmond O’Neill. “CHDS – K-12 School Shooting Database.” Center for Homeland Defense and Security, June 2020, [K-12 School Shooting Database](https://k12ssdb.org/).
 
 ####
 
@@ -410,7 +414,7 @@ This database includes information about school shooting events for students in 
 - Shooter characteristics (affiliation with the school, if they had accomplices, if they took hostages, and their age and race)  
 - Victim characteristics (affiliation with the school, if they were targeted, their age and race)  
 
-According to the [K-12 Shool Shooting Database](https://www.chds.us/ssdb/about/) website:
+According to the [K-12 School Shooting Database](https://k12ssdb.org/) website:
 
 
 > The School Shooting Database Project is conducted as part of the [Advanced Thinking in Homeland Security (HSx)](https://www.chds.us/c/academic-programs/hsx/) program at the Naval Postgraduate School’s [Center for Homeland Defense and Security (CHDS)](https://en.wikipedia.org/wiki/Center_for_Homeland_Defense_and_Security).
@@ -421,9 +425,7 @@ According to the [K-12 Shool Shooting Database](https://www.chds.us/ssdb/about/)
 # **Data Import**
 *** 
 
-Previously, the website for this data was located at "https://www.chds.us/ssdb/dataset/" (which is no longer an active link), which displayed an active Google Sheets document and a link to download a csv file of the data. At the time that we created this case study (June of 2020) we downloaded the data from this website.
-
-Now the data can be found at this [link](https://www.chds.us/ssdb/about/) and a file of the raw data can be downloaded by clicking the "DOWNLOAD RAW DATA" button. This file was previously a `.csv` file, but it is now an `.xlsx` file. 
+The data used in this case study was downloaded from the Center for Homeland Defense and Security in June 2020, when its website provided a Google Sheets document and a CSV download. The K-12 School Shooting Database is now maintained as an [independent project](https://k12ssdb.org/). The [current data page](https://k12ssdb.org/all-shootings) provides instructions for requesting the raw data; it covers a different time period from the June 2020 snapshot used here.
 
 To account for changes with this website, we have made the previous `.csv` file available for you to download using the `OCSdata` package:
 
@@ -1043,7 +1045,7 @@ We see that there were 5 events that occurred at schools with unidentified compl
 
 Next, we are ready to convert our coordinates variables (`latitude` and `longitude`) into a coordinate simple feature (or `sf` object) using the `st_as_sf()` function (converts foreign object to an `sf` object). 
 
-To do this, we need to specify what our coordinate variables are and we will also specify what [coordinate reference system](https://www.w3.org/2015/spatial/wiki/Coordinate_Reference_Systems),(crs) we would like to use. In our case we will use the [ESPG](https://en.wikipedia.org/wiki/EPSG_Geodetic_Parameter_Dataset) reference number [4326](https://spatialreference.org/ref/epsg/4326/), known as ESPG:4326 or the [World Geodetic System (WGS) version 84](https://en.wikipedia.org/wiki/World_Geodetic_System#WGS84) which is one of the most commonly used CPS and used by by most global positioning systems, known as GPS. **This tells R  to use the values for the variables called `latitude` and `longitude` as latitude and longitude coordinates.**
+To do this, we need to specify what our coordinate variables are and we will also specify what [coordinate reference system](https://www.w3.org/2015/spatial/wiki/Coordinate_Reference_Systems),(crs) we would like to use. In our case we will use the [EPSG](https://en.wikipedia.org/wiki/EPSG_Geodetic_Parameter_Dataset) reference number [4326](https://spatialreference.org/ref/epsg/4326/), known as EPSG:4326 or the [World Geodetic System (WGS) version 84](https://en.wikipedia.org/wiki/World_Geodetic_System#WGS84) which is one of the most commonly used CPS and used by by most global positioning systems, known as GPS. **This tells R  to use the values for the variables called `latitude` and `longitude` as latitude and longitude coordinates.**
 
 ```{r}
 shooting_data_wrangled_for_map %<>%
@@ -1064,11 +1066,11 @@ shooting_data_wrangled_for_map[1:4]
 
 To allow our points to not overlap for events that took place in the same location, we will add a bit more range so that they do not overlap one another on our map. 
 
-To do this, we will transform the coordinates using the `st_transform()` function  of the `sf` package into a two dimensional projection (called the [Albers equal-area conic projection](https://en.wikipedia.org/wiki/Albers_projection#:~:text=The%20Albers%20equal%2Darea%20conic,that%20uses%20two%20standard%20parallels.&text=The%20Albers%20projection%20is%20used,the%20United%20States%20Census%20Bureau.)) with units in meters using the [crs 102008](https://spatialreference.org/ref/esri/102008/html/) reference from the [Environmental Systems Research Institute (ERSI)](https://en.wikipedia.org/wiki/Esri) and then use the `st_jitter()` function from the `sf` package  to allow a specified amount of range near the actual original GPS coordinates. 
+To do this, we will transform the coordinates using the `st_transform()` function  of the `sf` package into a two dimensional projection (called the [Albers equal-area conic projection](https://en.wikipedia.org/wiki/Albers_projection#:~:text=The%20Albers%20equal%2Darea%20conic,that%20uses%20two%20standard%20parallels.&text=The%20Albers%20projection%20is%20used,the%20United%20States%20Census%20Bureau.)) with units in meters using the [crs 102008](https://spatialreference.org/ref/esri/102008/) reference from the [Environmental Systems Research Institute (ESRI)](https://en.wikipedia.org/wiki/Esri) and then use the `st_jitter()` function from the `sf` package  to allow a specified amount of range near the actual original GPS coordinates. 
 
 To learn more about geospatial coordinate systems see [here](https://www.nceas.ucsb.edu/sites/default/files/2020-04/OverviewCoordinateReferenceSystems.pdf) and [here](https://guides.library.duke.edu/r-geospatial/CRS).
 
-So here we can see the output after transforming our data to the [crs 102008](https://spatialreference.org/ref/esri/102008/html/) reference:
+So here we can see the output after transforming our data to the [crs 102008](https://spatialreference.org/ref/esri/102008/) reference:
 
 ```{r}
 shooting_data_wrangled_for_map  %<>%
@@ -1104,7 +1106,7 @@ shooting_data_wrangled_for_map[1:4]
 
 **Note**: the `geometry` values have changed.
 
-Now we will transform our coordinates back into the 3D latitude and longitude degree system again using the `st_transform()` function and the [ESPG:4326](https://spatialreference.org/ref/epsg/4326/), coordinate system.
+Now we will transform our coordinates back into the 3D latitude and longitude degree system again using the `st_transform()` function and the [EPSG:4326](https://spatialreference.org/ref/epsg/4326/), coordinate system.
 
 ```{r}
 shooting_data_wrangled_for_map  %<>%
@@ -1199,7 +1201,7 @@ wrangled_rda("ocs-bp-school-shootings-dashboard", outpath = getwd())
 # load(here::here("OCSdata", "data", "wrangled", "shooting_data_wrangled_for_map.rda"))
 ```
 
-To load the downloaded data into your environment, you may double click on each of the `.rda` files in Rstudio or using the `load()` function.
+To load the downloaded data into your environment, you may double click on each of the `.rda` files in RStudio or using the `load()` function.
 
 If the package does not work for you, two RDA files (stands for R data) of the data can be found [here](https://github.com/opencasestudies/ocs-bp-school-shootings-dashboard/tree/master/data/wrangled) or slightly more directly [here](https://raw.githubusercontent.com/opencasestudies/ocs-bp-school-shootings-dashboard/master/data/wrangled/shooting_data_wrangled_for_map.rda) and [here](https://raw.githubusercontent.com/opencasestudies/ocs-bp-school-shootings-dashboard/master/data/wrangled/shooting_data_wrangled_pre_map.rda). Download these files and then place them in your current working directory. We recommend using an RStudio project and the [`here` package](https://github.com/jennybc/here_here) to navigate to your files more easily. 
 
@@ -2108,7 +2110,7 @@ knitr::include_graphics(here::here("img", "syntax.png"))
 
 See this [book](https://bookdown.org/yihui/rmarkdown/) for more information on working with R Markdown files. 
 
-The RStudio [cheatsheet for R Markdown](https://github.com/rstudio/cheatsheets/raw/master/rmarkdown-2.0.pdf) and this [tutorial](https://ourcodingclub.github.io/tutorials/rmarkdown/) are great for getting started. 
+The RStudio [cheatsheet for R Markdown](https://rstudio.github.io/cheatsheets/html/rmarkdown.html) and this [tutorial](https://ourcodingclub.github.io/tutorials/rmarkdown/) are great for getting started. 
 
 ## **Flexdashboard**
 ***
@@ -2374,15 +2376,15 @@ We need to include `flexdashboard::flex_dashboard:` as the output to create a da
 
 The next four lines are arguments for how the dashboard should be created.
 
-1. `logo:` allows you to include a logo on top of your dashboard. With this theme this will be in the upper left corner. The logo we chose to use came from [here](https://iconarchive.com/), but you could theoretically use any png of appropriate size.
+1. `logo:` allows you to include a logo on top of your dashboard. With this theme this will be in the upper left corner. The example uses the Open Case Studies logo saved in `img/icon-32.png`. You can use any PNG of appropriate size.
 
-2. `theme:` allows you to specify how the dashboard will look in general. Note that this can be used to modify the general look of any type of R Markdown output, not just dashboards created with `flexdashboard`. See [here](https://www.datadreaming.org/post/r-markdown-theme-gallery/) for a list of options. In our case, the theme is called readable and will create documents that look like this:
+2. `theme:` allows you to specify how the dashboard will look in general. Note that this can be used to modify the general look of any type of R Markdown output, not just dashboards created with `flexdashboard`. See [here](https://www.datadreaming.org/posts/2018-04-11-r-markdown-theme-gallery/2018-04-11-r-markdown-theme-gallery) for a list of options. In our case, the theme is called readable and will create documents that look like this:
 
 ```{r, echo = FALSE}
 knitr::include_graphics(here::here("img", "readable.png"))
 ```
 
-##### [[source]](https://www.datadreaming.org/post/r-markdown-theme-gallery/)
+##### [[source]](https://www.datadreaming.org/posts/2018-04-11-r-markdown-theme-gallery/2018-04-11-r-markdown-theme-gallery)
 
 3. `orientation:` the options are `columns` or `rows` and specifies if the `--------` syntax creates rows or columns for the layout. This is not necessary if the option is `columns`.
 
@@ -2584,13 +2586,13 @@ This dashboard has two purposes:
 
 **The data**
 
-This dashboard uses data from the open-source [K-12 Shool Shooting Database](https://www.chds.us/ssdb/dataset/) downloaded from the [Center for Homeland Defense and Security](https://www.chds.us/c/) at the at the [Naval Postgraduate School(NPS)](https://en.wikipedia.org/wiki/Naval_Postgraduate_School). This data was downloaded June of 2020.
+This dashboard uses data from the open-source [K-12 School Shooting Database](https://k12ssdb.org/all-shootings) downloaded from the [Center for Homeland Defense and Security](https://www.chds.us/c/) at the at the [Naval Postgraduate School(NPS)](https://en.wikipedia.org/wiki/Naval_Postgraduate_School). This data was downloaded June of 2020.
 
 <style>
 div.green { background-color:#8FBC8F; border-radius: 5px; padding: 20px; font-size: 1em;color: white;}
 </style>
 <div class = "green">
-Riedman, David, and Desmond O’Neill. “CHDS – K-12 School Shooting Database.” Center for Homeland Defense and Security, June 2020, [www.chds.us/ssdb](www.chds.us/ssdb).
+Riedman, David, and Desmond O’Neill. “CHDS – K-12 School Shooting Database.” Center for Homeland Defense and Security, June 2020, [K-12 School Shooting Database](https://k12ssdb.org/).
 </div>
 
 
@@ -2611,13 +2613,13 @@ div.blue { background-color:#e6f0ff; border-radius: 5px; padding: 20px; font-siz
 </style>
 <div class = "blue">
 
- **Acknowledgements**
+ **Acknowledgments**
 
 This was created as part of the [Open Case Studies](https://opencasestudies.github.io){target="_blank"} project. We would like to acknowledge the [Bloomberg American Health Initiative](https://americanhealth.jhu.edu/) for funding this work. 
 
  **Disclaimer**
 
-This dashboard uses data from the [K-12 Shool Shooting Database](https://www.chds.us/ssdb/about/). We acknowledge (like their website) that there may be reporting errors. The trends and statistics shown do not account for the many other factors that may influence the occurrence of shooting events. The dashboard should not be used in the context of making policy decisions without external consultation from scientific experts. 
+This dashboard uses data from the [K-12 School Shooting Database](https://k12ssdb.org/). We acknowledge (like their website) that there may be reporting errors. The trends and statistics shown do not account for the many other factors that may influence the occurrence of shooting events. The dashboard should not be used in the context of making policy decisions without external consultation from scientific experts. 
 
 
  **License**
@@ -2667,11 +2669,11 @@ Let's take a look at the first one to explain what is happening here:
 div.green { background-color:#8FBC8F; border-radius: 5px; padding: 20px; font-size: 1em; color: white;}
 </style>
 <div class = "green">
-Riedman, David, and Desmond O’Neill. “CHDS – K-12 School Shooting Database.” Center for Homeland Defense and Security, June 2020, [www.chds.us/ssdb](www.chds.us/ssdb).
+Riedman, David, and Desmond O’Neill. “CHDS – K-12 School Shooting Database.” Center for Homeland Defense and Security, June 2020, [K-12 School Shooting Database](https://k12ssdb.org/).
 </div>
 ```
 
-The instructions for the style are within the `<style>` and `</style>` content dividers. Inside these dividers is [CSS](https://developer.mozilla.org/en-US/docs/Web/CSS) code, which is what is used to stylize HTML. The `div.green` is the name of this particular style which involves a particular background color (#8FBC8F - see [here](https://www.w3schools.com/cssref/css_colors.asp) for more options), with a boarder radius of 5 pixel to round the edges of the background color around the text with a size 5 pixel radius. The code also states that a [padding](https://developer.mozilla.org/en-US/docs/Web/CSS/padding) specification for the size of the margins of the text box around the text and it specifies that font should be of 1 [em units](https://www.w3.org/Style/Examples/007/units.en.html) (which stands for element - thus 1 unit relative to the size of the element)  and that the font should be white.  
+The instructions for the style are within the `<style>` and `</style>` content dividers. Inside these dividers is [CSS](https://developer.mozilla.org/en-US/docs/Web/CSS) code, which is what is used to stylize HTML. The `div.green` is the name of this particular style which involves a particular background color (`#8FBC8F` - see [here](https://www.w3schools.com/cssref/css_colors.asp) for more options), with a boarder radius of 5 pixel to round the edges of the background color around the text with a size 5 pixel radius. The code also states that a [padding](https://developer.mozilla.org/en-US/docs/Web/CSS/padding) specification for the size of the margins of the text box around the text and it specifies that font should be of 1 [em units](https://www.w3.org/Style/Examples/007/units.en.html) (which stands for element - thus 1 unit relative to the size of the element)  and that the font should be white.  
 
 The `div.green ` specifies that `green` is the name of this style, thus we can then use `<div class = green>` (called a [CSS selector](https://developer.mozilla.org/en-US/docs/Glossary/CSS_Selector)) to style the text this way. This can then be used again any time we want this style like so:
 
@@ -2732,9 +2734,9 @@ Column {data-width=70}
 
 ###
 
-The data used in this dashboard is from the [**Center for Homeland Defense and Security (CHDS)**](Center for Homeland Defense and Security (CHDS)) [**K-12 Shool Shooting Database**](https://www.chds.us/ssdb/about/). 
+The data used in this dashboard is from the [**Center for Homeland Defense and Security (CHDS)**](https://www.chds.us/c/) [**K-12 School Shooting Database**](https://k12ssdb.org/). 
 
-Their methods for identifying and authenticating incidents are outlined [here](https://www.chds.us/ssdb/methods/).
+Their methods for identifying and authenticating incidents are outlined [here](https://k12ssdb.org/methodology-1).
 
 According to their website: 
 
@@ -2780,7 +2782,7 @@ DT::renderDataTable({
                 caption = htmltools::tags$caption(
                   style = 'caption-side: top; text-align: Left;',
                   htmltools::withTags(
-                    div(HTML('<a href="https://www.chds.us/ssdb/about/)">Click here to be redirected to a page where this data can be downloaded.</a>')))),
+                    div(HTML('<a href="https://k12ssdb.org/all-shootings">Click here for current data and instructions for requesting the raw data.</a>')))),
                   options = list(autoWidth = TRUE,
                                  pageLength = 10,
                                  scroller = TRUE,
@@ -2800,9 +2802,9 @@ Column {data-width=70}
 
 ###
 
-The data used in this dashboard is from the [**Center for Homeland Defense and Security (CHDS)**](Center for Homeland Defense and Security (CHDS)) [**K-12 Shool Shooting Database**](https://www.chds.us/ssdb/about/). 
+The data used in this dashboard is from the [**Center for Homeland Defense and Security (CHDS)**](https://www.chds.us/c/) [**K-12 School Shooting Database**](https://k12ssdb.org/). 
 
-Their methods for identifying and authenticating incidents are outlined [here](https://www.chds.us/ssdb/methods/).
+Their methods for identifying and authenticating incidents are outlined [here](https://k12ssdb.org/methodology-1).
 
 Previously, according to their website: 
 
@@ -2830,7 +2832,7 @@ DT::renderDataTable({
                 caption = htmltools::tags$caption(
                   style = 'caption-side: top; text-align: Left;',
                   htmltools::withTags(
-                    div(HTML('<a href="https://www.chds.us/ssdb/about/)">Click here to be redirected to a page where this data can be downloaded.</a>')))),
+                    div(HTML('<a href="https://k12ssdb.org/all-shootings">Click here for current data and instructions for requesting the raw data.</a>')))),
                 options = list(autoWidth = TRUE,
                                pageLength = 10,
                                scroller = TRUE,
@@ -3620,7 +3622,7 @@ Column
     
 ### 
 
-This map shows where school shootings took place in the United States between January 1970 to June 2020 according to the the open-source [Center for Homeland Defense and Security](https://www.chds.us/c/) (CHDS) [K-12 School Shooting Database](https://www.chds.us/ssdb/dataset/). Click the circles for more information.
+This map shows where school shootings took place in the United States between January 1970 to June 2020 according to the the open-source [Center for Homeland Defense and Security](https://www.chds.us/c/) (CHDS) [K-12 School Shooting Database](https://k12ssdb.org/all-shootings). Click the circles for more information.
 
     
 '''{r}
@@ -3783,11 +3785,11 @@ output: html_document
 ---
 
 
-We used the following `YAML` for this dashboard, which importantly includes `flexdahsboard::flex_dashboard`which specifies that a dashboard should be created and `runtime:shiny` which allows for the dashboard to be interactive:
+We used the following `YAML` for this dashboard, which importantly includes `flexdashboard::flex_dashboard`which specifies that a dashboard should be created and `runtime:shiny` which allows for the dashboard to be interactive:
 
 output: 
   flexdashboard::flex_dashboard:
-    logo: https://icons.iconarchive.com/icons/icons8/windows-8/48/Programming-Dashboard-icon.png
+    logo: img/icon-32.png
     theme: readable
     orientation: columns
     source_code: embed
@@ -3928,7 +3930,7 @@ The text that we want altered with this particular style is delineated by the <d
 
 The instructions for the style are within the <style> and </style> content dividers. 
 
-Inside these dividers is CSS code, which is what is used to stylize HTML. The div.blue is the name of the first particular style which involves a particular background color (#e6f0ffF) (see [here](https://www.w3schools.com/cssref/css_colors.asp) for more color options), with a boarder radius of 5 pixels to round the edges of the background color around the text with a size 5 pixel radius. The code also states that a [padding](https://developer.mozilla.org/en-US/docs/Web/CSS/padding) specification for the size of the margins of the text box around the text and it specifies that font should be of 20 pixels.
+Inside these dividers is CSS code, which is what is used to stylize HTML. The div.blue is the name of the first particular style which involves a particular background color (#e6f0ff) (see [here](https://www.w3schools.com/cssref/css_colors.asp) for more color options), with a boarder radius of 5 pixels to round the edges of the background color around the text with a size 5 pixel radius. The code also states that a [padding](https://developer.mozilla.org/en-US/docs/Web/CSS/padding) specification for the size of the margins of the text box around the text and it specifies that font should be of 20 pixels.
 
 The div.blue specifies that blue is the name of this style, thus we can then use <div class = blue> (called a [CSS selector](https://developer.mozilla.org/en-US/docs/Glossary/CSS_Selector)) to style the text this way. This can then be used again any time we want this style like so:
 
@@ -4081,7 +4083,7 @@ The link to the dashboard described in this case study can be found  [here](http
 
 
 [RStudio](https://rstudio.com/products/rstudio/features/){target="_blank"}  
-[Cheatsheet on RStuido IDE](https://github.com/rstudio/cheatsheets/raw/master/rstudio-ide.pdf){target="_blank"}  
+[Cheatsheet on RStudio IDE](https://rstudio.github.io/cheatsheets/html/rstudio-ide.html){target="_blank"}  
 [Other RStudio cheatsheets](https://rstudio.com/resources/cheatsheets/){target="_blank"}   
 [RStudio projects](https://r4ds.had.co.nz/workflow-projects.html)
 
@@ -4093,10 +4095,10 @@ The link to the dashboard described in this case study can be found  [here](http
 [Table formats](https://en.wikipedia.org/wiki/Wide_and_narrow_data){target="_blank"}
 
 [Geocoding](https://en.wikipedia.org/wiki/Geocoding)  
-[Coordinate reference system (CRS)](https://www.w3.org/2015/spatial/wiki/Coordinate_Reference_Systems) [ESPG](https://en.wikipedia.org/wiki/EPSG_Geodetic_Parameter_Dataset)
-[World Geodetic System (WGS) version 84 also called ESPG:4326 ](https://en.wikipedia.org/wiki/World_Geodetic_System#WGS84)   
+[Coordinate reference system (CRS)](https://www.w3.org/2015/spatial/wiki/Coordinate_Reference_Systems) [EPSG](https://en.wikipedia.org/wiki/EPSG_Geodetic_Parameter_Dataset)
+[World Geodetic System (WGS) version 84 also called EPSG:4326 ](https://en.wikipedia.org/wiki/World_Geodetic_System#WGS84)   
 [Albers equal-area conic projection](https://en.wikipedia.org/wiki/Albers_projection#:~:text=The%20Albers%20equal%2Darea%20conic,that%20uses%20two%20standard%20parallels.&text=The%20Albers%20projection%20is%20used,the%20United%20States%20Census%20Bureau.)   
-[crs 102008](https://spatialreference.org/ref/esri/102008/html/)  
+[crs 102008](https://spatialreference.org/ref/esri/102008/)  
 
 To learn more about geospatial coordinate systems see [here](https://www.nceas.ucsb.edu/sites/default/files/2020-04/OverviewCoordinateReferenceSystems.pdf) and [here](https://guides.library.duke.edu/r-geospatial/CRS).
 
@@ -4119,7 +4121,7 @@ Also see this [article](https://siepr.stanford.edu/sites/default/files/publicati
 
 See this [book](https://bookdown.org/yihui/rmarkdown/) for more information on working with R Markdown files. 
 
-The RStudio [cheatsheet for R Markdown](https://github.com/rstudio/cheatsheets/raw/master/rmarkdown-2.0.pdf) and this [tutorial](https://ourcodingclub.github.io/tutorials/rmarkdown/) are great for getting started. 
+The RStudio [cheatsheet for R Markdown](https://rstudio.github.io/cheatsheets/html/rmarkdown.html) and this [tutorial](https://ourcodingclub.github.io/tutorials/rmarkdown/) are great for getting started. 
 
 [Pandoc](https://en.wikipedia.org/wiki/Pandoc)  
 
@@ -4130,7 +4132,7 @@ The RStudio [cheatsheet for R Markdown](https://github.com/rstudio/cheatsheets/r
 
 See [here](https://rstudio.com/resources/webinars/introducing-flexdashboards/) for a video about flexdashboard and [here](https://rmarkdown.rstudio.com/flexdashboard/) for a more information on how to use this package.   
 See [here](https://rmarkdown.rstudio.com/flexdashboard/using.html#components) for a list of other packages that are useful for adding elements to dashboards created with the `flexdashboard` package.   
-See [here](https://www.datadreaming.org/post/r-markdown-theme-gallery/) for a list of R Markdown themes which can be used with `flexdashbard`.   
+See [here](https://www.datadreaming.org/posts/2018-04-11-r-markdown-theme-gallery/2018-04-11-r-markdown-theme-gallery) for a list of R Markdown themes which can be used with `flexdashboard`.   
 See [Font Awesome](https://fontawesome.com/icons?d=gallery) for icons.  
 
 To learn more about using `shiny` with the `flexdashboard` package to create interactive dashboards, see this [tutorial](https://rmarkdown.rstudio.com/flexdashboard/shiny.html).   
