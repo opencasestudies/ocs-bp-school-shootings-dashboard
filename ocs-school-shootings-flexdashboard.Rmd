@@ -2,7 +2,7 @@
 title: "School Shooting Dashboard"
 output:
   flexdashboard::flex_dashboard:
-    logo: https://icons.iconarchive.com/icons/icons8/windows-8/48/Military-Gun-icon.png
+    logo: img/icon-32.png
     theme: readable
     orientation: columns
     source_code: embed
@@ -55,13 +55,13 @@ This dashboard has two purposes:
 
 **The data**
 
-This dashboard uses data from the open-source [K-12 Shool Shooting Database](https://www.chds.us/ssdb/dataset/) downloaded from the [Center for Homeland Defense and Security](https://www.chds.us/c/) at the at the [Naval Postgraduate School(NPS)](https://en.wikipedia.org/wiki/Naval_Postgraduate_School). This data was downloaded June of 2020.
+This dashboard uses data from the open-source [K-12 School Shooting Database](https://k12ssdb.org/all-shootings) downloaded from the [Center for Homeland Defense and Security](https://www.chds.us/c/) at the at the [Naval Postgraduate School(NPS)](https://en.wikipedia.org/wiki/Naval_Postgraduate_School). This data was downloaded June of 2020.
 
 <style>
 div.green { background-color:#8FBC8F; border-radius: 5px; padding: 20px; font-size: 1em;color: white;}
 </style>
 <div class = "green">
-Riedman, David, and Desmond O’Neill. “CHDS – K-12 School Shooting Database.” Center for Homeland Defense and Security, June 2020, [www.chds.us/ssdb](www.chds.us/ssdb).
+Riedman, David, and Desmond O’Neill. “CHDS – K-12 School Shooting Database.” Center for Homeland Defense and Security, June 2020, [K-12 School Shooting Database](https://k12ssdb.org/).
 </div>
 
   
@@ -81,13 +81,13 @@ div.blue { background-color:#e6f0ff; border-radius: 5px; padding: 20px; font-siz
 </style>
 <div class = "blue">
 
- **Acknowledgements**
+ **Acknowledgments**
 
 This was created as part of the [Open Case Studies](https://opencasestudies.github.io){target="_blank"} project. We would like to acknowledge the [Bloomberg American Health Initiative](https://americanhealth.jhu.edu/) for funding this work. 
 
  **Disclaimer**
 
-This dashboard uses data from the [K-12 Shool Shooting Database](https://www.chds.us/ssdb/dataset/). We acknowledge (like their website) that there may be reporting errors. The trends and statistics shown do not account for the many other factors that may influence the occurrence of shooting events. The dashboard should not be used in the context of making policy decisions without external consultation from scientific experts. 
+This dashboard uses data from the [K-12 School Shooting Database](https://k12ssdb.org/all-shootings). We acknowledge (like their website) that there may be reporting errors. The trends and statistics shown do not account for the many other factors that may influence the occurrence of shooting events. The dashboard should not be used in the context of making policy decisions without external consultation from scientific experts. 
 
 
  **License**
@@ -115,9 +115,9 @@ Column {data-width=70}
 
 ###
 
-The data used in this dashboard is from the [**Center for Homeland Defense and Security (CHDS)**](Center for Homeland Defense and Security (CHDS)) [**K-12 Shool Shooting Database**](https://www.chds.us/ssdb/dataset/). 
+The data used in this dashboard is from the [**Center for Homeland Defense and Security (CHDS)**](https://www.chds.us/c/) [**K-12 School Shooting Database**](https://k12ssdb.org/all-shootings). 
 
-Their methods for identifying and authenticating incidents are outlined [here](https://www.chds.us/ssdb/methods/).
+Their methods for identifying and authenticating incidents are outlined [here](https://k12ssdb.org/methodology-1).
 
 According to their website: 
 
@@ -145,7 +145,7 @@ DT::renderDataTable({
                 caption = htmltools::tags$caption(
                   style = 'caption-side: top; text-align: Left;',
                   htmltools::withTags(
-                    div(HTML('<a href="https://www.chds.us/ssdb/dataset/)">Click here to be redirected to a page where this data can be downloaded.</a>')))),
+                    div(HTML('<a href="https://k12ssdb.org/all-shootings">Click here for current data and instructions for requesting the raw data.</a>')))),
                 options = list(autoWidth = TRUE,
                                pageLength = 10,
                                scroller = TRUE,
@@ -694,7 +694,7 @@ Column
     
 ### 
 
-This map shows where school shootings took place in the United States between January 1970 to June 2020 according to the the open-source [Center for Homeland Defense and Security](https://www.chds.us/c/) (CHDS) [K-12 School Shooting Database](https://www.chds.us/ssdb/dataset/). Click the circles for more information.
+This map shows where school shootings took place in the United States between January 1970 to June 2020 according to the the open-source [Center for Homeland Defense and Security](https://www.chds.us/c/) (CHDS) [K-12 School Shooting Database](https://k12ssdb.org/all-shootings). Click the circles for more information.
    
 ```{r}
 # Specify the popups
@@ -787,12 +787,12 @@ output: html_document
 ---
 ```
 
-We used the following `YAML` for this dashboard, which importantly includes `flexdahsboard::flex_dashboard`which specifies that a dashboard should be created and `runtime:shiny` which allows for the dashboard to be interactive:
+We used the following `YAML` for this dashboard, which importantly includes `flexdashboard::flex_dashboard`which specifies that a dashboard should be created and `runtime:shiny` which allows for the dashboard to be interactive:
 
 ```
 output: 
   flexdashboard::flex_dashboard:
-    logo: https://icons.iconarchive.com/icons/icons8/windows-8/48/Programming-Dashboard-icon.png
+    logo: img/icon-32.png
     theme: readable
     orientation: columns
     source_code: embed
