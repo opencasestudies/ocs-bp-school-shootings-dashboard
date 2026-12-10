@@ -11,6 +11,9 @@ Title: School Shootings in the United States
 Version: 0.99.0
 Depends: R (>= 4.0)
 Imports:
+    remotes,
+    wordcountaddin,
+    read.so,
     here,
     readr,
     pdftools,
@@ -43,5 +46,11 @@ Imports:
     maps,
     vembedr,
     OCSdata
+Suggests:
+    tidyverse
+Remotes:
+    benmarwick/wordcountaddin,
+    alistaire47/read.so,
+    opencasestudies/OCSdata
 VignetteBuilder: knitr
 Encoding: UTF-8

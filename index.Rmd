@@ -46,14 +46,18 @@ function googleTranslateElementInit() {
 
 
 ```{r setup, include=FALSE}
+if (!requireNamespace("remotes", quietly = TRUE)) {
+  install.packages("remotes", repos = "https://cloud.r-project.org")
+}
+remotes::install_deps(dependencies = TRUE, upgrade = "never",
+                      repos = "https://cloud.r-project.org")
+
 knitr::opts_chunk$set(include = TRUE, comment = NA, echo = TRUE,
                       message = FALSE, warning = FALSE, cache = FALSE,
                       fig.align = "center", out.width = '90%')
 library(here)
 library(knitr)
 library(magrittr)
-remotes::install_github("benmarwick/wordcountaddin", type = "source", dependencies = TRUE)
-remotes::install_github("alistaire47/read.so")
 library(wordcountaddin)
 library(read.so)
 
